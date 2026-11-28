@@ -1,0 +1,63 @@
+:root {
+  --shaft: #1e2328;
+  --shaft-2: #272d33;
+  --rock: #3b4249;
+  --rock-2: #59616a;
+  --concrete: #dcdfdc;
+  --concrete-2: #eef0ee;
+  --line: #c2c6c3;
+  --ink: #1b1f23;
+  --ink-2: #4d555d;
+  --hivis: #f2b705;
+  --hivis-deep: #c99400;
+  --go: #2e8b57;
+  --stop: #c8372d;
+  --warn: #e07b16;
+
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Barlow', system-ui, sans-serif;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--shaft);
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body { overflow: hidden; }
+
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+input { font: inherit; }
+:focus-visible { outline: 2px solid var(--hivis); outline-offset: 2px; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; line-height: 1.05; letter-spacing: -0.005em; }
+
+.stripes {
+  background: repeating-linear-gradient(-45deg, var(--hivis) 0 14px, var(--ink) 14px 28px);
+}
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 18px; border-radius: 3px;
+  font-weight: 600; font-size: 15px;
+  transition: transform 0.15s var(--ease), background 0.2s, box-shadow 0.2s;
+}
+.btn:active { transform: translateY(1px) scale(0.99); }
+.btn-primary { background: var(--hivis); color: var(--ink); box-shadow: inset 0 -3px 0 var(--hivis-deep); }
+.btn-primary:hover { background: #ffc61a; }
+.btn-dark { background: var(--shaft); color: var(--concrete-2); }
+.btn-dark:hover { background: var(--rock); }
+.btn-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn-ghost:hover { background: rgba(127, 127, 127, 0.12); }
+.btn-go { background: var(--go); color: #fff; box-shadow: inset 0 -3px 0 #1f6a40; }
+.btn-stop { background: var(--stop); color: #fff; box-shadow: inset 0 -3px 0 #8f2119; }
+.btn[disabled] { opacity: 0.4; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
