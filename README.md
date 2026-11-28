@@ -11,6 +11,8 @@ scores and attempts are saved in the browser and show on the records page.
 
 inspection and the gas drill run in a Meta Quest too - open the site in the Quest browser and hit Enter VR. teleport / thumbstick to move, trigger to click.
 
+there's also a native Unity build of those two in `quest/`, see `quest/README.md`.
+
 all the 3d is built in code (no downloaded models or textures). swapping in real CAD / glTF from the client is the next step, the module logic doesn't care where the meshes come from.
 
 ## run it

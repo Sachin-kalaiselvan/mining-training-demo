@@ -1,0 +1,14 @@
+Library/
+Temp/
+Obj/
+Logs/
+UserSettings/
+Builds/
+MemoryCaptures/
+*.csproj
+*.sln
+.vs/
+.idea/
+Tools/compile-check/tests/bin/
+Tools/compile-check/tests/obj/
+!Tools/compile-check/tests/LogicTests.csproj
