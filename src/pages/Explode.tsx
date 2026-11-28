@@ -2,13 +2,13 @@ import * as THREE from 'three'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CameraControls, ContactShadows, Environment, Lightformer, Text } from '@react-three/drei'
+import { CameraControls, ContactShadows, Environment, Text } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import { Stage } from '../three/Stage'
 import { PARTS, Pump, type PartId } from '../three/Pump'
-import { concreteMaps } from '../three/textures'
+import { HDRI_WORKSHOP, Prop, usePbr } from '../three/assets'
 import { FONT } from '../three/VRKit'
-import { Panel, ScoreDial, Step, TopBar, useClock } from '../ui/Kit'
+import { Panel, ScoreDial, Step, TopBar, useClock, SceneLoading, StartButton } from '../ui/Kit'
 import { moduleById } from '../modules'
 import { useProgress } from '../store/progress'
 import './explode.css'
@@ -31,6 +31,9 @@ export default function Explode() {
   const [secs, resetClock] = useClock(mode === 'strip' || mode === 'build')
 
   const info = PARTS.find((p) => p.id === sel)
+  // list order is shuffled per attempt so the panel doesn't give the answer away
+  const [round, setRound] = useState(0)
+  const shuffled = useMemo(() => [...PARTS].sort(() => Math.random() - 0.5), [round])
   const cc = useRef<CameraControls>(null)
   useEffect(() => {
     const id = setTimeout(() => cc.current?.setLookAt(5.2, 3.6, 8.6, -0.6, 1.2, 0, false), 0)
@@ -103,6 +106,7 @@ export default function Explode() {
     setSel(null)
     resetClock()
     recorded.current = false
+    setRound((r) => r + 1)
     setMode('strip')
   }
 
@@ -119,6 +123,7 @@ export default function Explode() {
             </group>
             <CameraControls ref={cc} makeDefault minDistance={2.2} maxDistance={16} maxPolarAngle={Math.PI / 2 - 0.03} smoothTime={0.5} />
           </Stage>
+          <SceneLoading />
           <AnimatePresence>
             {nudge && (
               <motion.div className="ex-nudge" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 10, opacity: 0 }}>
@@ -180,7 +185,7 @@ export default function Explode() {
                   </div>
                 </div>
                 <div className="panel-foot">
-                  <button className="btn btn-primary" onClick={startTask}>Start the strip-down</button>
+                  <StartButton onClick={startTask}>Start the strip-down</StartButton>
                 </div>
               </Step>
             )}
@@ -202,6 +207,18 @@ export default function Explode() {
                         <motion.li key={p.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>{p.name}</motion.li>
                       ))}
                     </ul>
+                    <div>
+                      <span className="kicker">{mode === 'strip' ? 'Still fitted, click on the pump or here' : 'On the bench, click here or on the part'}</span>
+                      <div className="ex-picks">
+                        {shuffled
+                          .filter((p) => (mode === 'strip' ? !removed.has(p.id) : removed.has(p.id)))
+                          .map((p) => (
+                            <motion.button key={p.id} layout className="ex-pick" onClick={() => pick(p.id)} onMouseEnter={() => setHover(p.id)} onMouseLeave={() => setHover(null)}>
+                              {p.name}
+                            </motion.button>
+                          ))}
+                      </div>
+                    </div>
                     <p className="hint">Wrong picks so far: {mistakes.length}</p>
                   </div>
                 </div>
@@ -213,7 +230,7 @@ export default function Explode() {
                   <div className="step">
                     <span className="kicker">Strip-down and rebuild done</span>
                     <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
-                      <ScoreDial score={score} pass={MOD.passMark} />
+                      <ScoreDial score={score} pass={MOD.passMark} passed={passed} />
                       <p>{mistakes.length === 0 ? 'No wrong moves. You know this pump.' : `${mistakes.length} wrong ${mistakes.length === 1 ? 'move' : 'moves'}. Each one is a part forced or a seal damaged on the real job.`}</p>
                     </div>
                     <div className="callout">
@@ -244,7 +261,8 @@ function ClipOn() {
 }
 
 function Workshop() {
-  const floor = useMemo(() => new THREE.MeshStandardMaterial({ ...concreteMaps(4, '#9a9893'), roughness: 0.75 }), [])
+  const pbr = usePbr('concrete_floor_worn_001', [10, 10], '#c9c6c0')
+  const floor = useMemo(() => new THREE.MeshStandardMaterial({ ...pbr }), [pbr])
   return (
     <group>
       <color attach="background" args={['#24282c']} />
@@ -252,11 +270,7 @@ function Workshop() {
       <ambientLight intensity={0.25} />
       <spotLight position={[3, 7, 3]} angle={0.6} penumbra={0.7} intensity={70} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} color="#fff7ea" />
       <directionalLight position={[-5, 4, -3]} intensity={0.8} color="#a9c2d8" />
-      <Environment resolution={256} frames={1}>
-        <Lightformer form="rect" intensity={3} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[8, 2, 1]} />
-        <Lightformer form="rect" intensity={1.2} color="#ffd9a8" position={[6, 2, 2]} scale={[4, 3, 1]} />
-        <Lightformer form="rect" intensity={0.8} color="#a9c2d8" position={[-6, 2, -2]} scale={[4, 3, 1]} />
-      </Environment>
+      <Environment files={HDRI_WORKSHOP} environmentIntensity={0.7} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} material={floor} receiveShadow>
         <planeGeometry args={[40, 40]} />
       </mesh>
@@ -267,6 +281,13 @@ function Workshop() {
           <meshStandardMaterial color="#f2b705" roughness={0.8} />
         </mesh>
       ))}
+      {/* the rest of the bay */}
+      <Prop name="worn_metal_rack" position={[-4.6, 0, -2.6]} rotation={[0, 0.25, 0]} />
+      <Prop name="metal_tool_chest" position={[-3.2, 0, -3.1]} rotation={[0, 0.1, 0]} />
+      <Prop name="tool_cart" position={[3.6, 0, -2.4]} rotation={[0, -0.5, 0]} />
+      <Prop name="metal_toolbox" position={[3.5, 0.96, -2.4]} rotation={[0, -0.3, 0]} />
+      <Prop name="barrel_03" position={[5.6, 0, 1.4]} />
+      <Prop name="korean_fire_extinguisher_01" position={[-4.4, 0, 1.8]} rotation={[0, 0.8, 0]} />
       <ContactShadows position={[0.4, 0.01, 0]} scale={9} blur={2.2} opacity={0.6} far={3} />
       <Text font={FONT} fontSize={0.24} color="#f2b705" position={[0.3, 0.01, 2.62]} rotation={[-Math.PI / 2, 0, 0]} anchorX="center">
         Bay 2  Lock out before work

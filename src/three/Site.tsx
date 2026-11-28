@@ -1,60 +1,56 @@
 import * as THREE from 'three'
 import { useMemo } from 'react'
-import { Environment, Lightformer, Sky, Sparkles } from '@react-three/drei'
-import { useSiteMats } from './mats'
+import { Environment, Sparkles } from '@react-three/drei'
+import { HDRI_SKY, Prop, SUN_DIR, usePbr } from './assets'
 
 // open pit at first light. the truck stands on the ready line
 
 export function PitSite({ shadows = true, plant = false }: { shadows?: boolean; plant?: boolean }) {
-  const m = useSiteMats()
+  const ground = usePbr('rocky_gravel', [90, 90], '#bdb8b1')
+  const bench = usePbr('quarry_wall', [40, 5], '#d8c6b2')
+  const sun = useMemo(() => SUN_DIR.clone().multiplyScalar(70).toArray() as [number, number, number], [])
   const pitGeo = useMemo(() => {
     // stepped bench profile, revolved into a partial bowl
     const pts: THREE.Vector2[] = []
-    let r = 70
-    let y = -2
-    for (let i = 0; i < 9; i++) {
+    let r = 95
+    let y = -1
+    for (let i = 0; i < 6; i++) {
       pts.push(new THREE.Vector2(r, y))
-      r += 4 + (i % 2) * 2
+      r += 7 + (i % 2) * 3
       pts.push(new THREE.Vector2(r + 1.5, y + 0.4))
-      y += 11
-      r += 8
+      y += 9
+      r += 6
       pts.push(new THREE.Vector2(r, y))
     }
     return new THREE.LatheGeometry(pts, 96, Math.PI * 0.15, Math.PI * 1.45)
   }, [])
   return (
     <group>
-      <Sky sunPosition={[120, 18, -60]} turbidity={9} rayleigh={2.2} mieCoefficient={0.012} mieDirectionalG={0.9} />
-      <fog attach="fog" args={['#bdb3a6', 55, 320]} />
-      <hemisphereLight args={['#f4dcc0', '#6a5444', 1.0]} />
+      <Environment files={HDRI_SKY} background environmentIntensity={0.85} backgroundIntensity={1} />
+      <fog attach="fog" args={['#c3cbd3', 90, 420]} />
       <directionalLight
-        position={[60, 22, -30]}
-        intensity={4.6}
-        color="#ffe0bb"
+        position={sun}
+        intensity={3.4}
+        color="#fff1dd"
         castShadow={shadows}
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={plant ? -26 : -14}
         shadow-camera-right={plant ? 26 : 14}
         shadow-camera-top={plant ? 26 : 14}
         shadow-camera-bottom={plant ? -26 : -14}
-        shadow-camera-far={140}
+        shadow-camera-far={160}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
       />
-      <Environment resolution={256} frames={1}>
-        <Lightformer form="rect" intensity={2.2} color="#ffd6a6" position={[30, 8, -15]} scale={[30, 8, 1]} />
-        <Lightformer form="rect" intensity={0.9} color="#a9c2d8" position={[-20, 20, 10]} scale={[40, 20, 1]} />
-        <Lightformer form="ring" intensity={0.6} color="#ffffff" position={[0, 30, 0]} scale={12} />
-        <mesh scale={100}>
-          <sphereGeometry args={[1, 32, 16]} />
-          <meshBasicMaterial color="#6b5546" side={THREE.BackSide} />
-        </mesh>
-      </Environment>
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} material={m.ground} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[300, 64]} />
+        <meshStandardMaterial {...ground} />
       </mesh>
-      <mesh geometry={pitGeo} material={m.bench} receiveShadow position={[10, 0, 0]} />
+      <mesh geometry={pitGeo} receiveShadow position={[10, 0, 0]}>
+        <meshStandardMaterial {...bench} side={THREE.DoubleSide} />
+      </mesh>
+      <SiteProps plant={plant} />
 
       {/* safety berm along the haul road */}
       <Berm z={-12} />
@@ -68,13 +64,13 @@ export function PitSite({ shadows = true, plant = false }: { shadows?: boolean; 
       {!plant && [[8.5, -5], [8.5, 5], [-7, 6.5]].map(([x, z]) => (
         <Cone key={`${x}${z}`} position={[x, 0, z]} />
       ))}
-      <Sparkles count={160} scale={[40, 8, 40]} position={[0, 4, 0]} size={2.2} speed={0.25} opacity={0.35} color="#e8c9a0" noise={1.5} />
+      <Sparkles count={160} scale={[40, 8, 40]} position={[0, 4, 0]} size={2.2} speed={0.25} opacity={0.22} color="#e8d9c4" noise={1.5} />
     </group>
   )
 }
 
 function Berm({ z }: { z: number }) {
-  const m = useSiteMats()
+  const bench = usePbr('quarry_wall', [10, 2], '#e6cdb0')
   const geo = useMemo(() => {
     const g = new THREE.CylinderGeometry(1, 1, 60, 10, 30, false, 0, Math.PI)
     const p = g.attributes.position
@@ -88,7 +84,32 @@ function Berm({ z }: { z: number }) {
     g.computeVertexNormals()
     return g
   }, [])
-  return <mesh geometry={geo} material={m.bench} position={[0, 0, z]} rotation={[0, 0, Math.PI / 2]} receiveShadow castShadow />
+  return (
+    <mesh geometry={geo} position={[0, 0, z]} rotation={[0, 0, Math.PI / 2]} receiveShadow castShadow>
+      <meshStandardMaterial {...bench} />
+    </mesh>
+  )
+}
+
+// scanned props so the site reads as a working ready line, not a showroom
+function SiteProps({ plant }: { plant: boolean }) {
+  return (
+    <group>
+      {/* fuel and oil corner by the light tower */}
+      <Prop name="barrel_03" position={[-12.4, 0, -6.6]} />
+      <Prop name="barrel_03" position={[-11.7, 0, -6.2]} rotation={[0, 1.1, 0]} />
+      <Prop name="barrel_03" position={[-12.1, 0, -5.5]} rotation={[0, 2.3, 0]} />
+      <Prop name="metal_jerrycan" position={[-11.2, 0, -5.4]} rotation={[0, 0.4, 0]} />
+      <Prop name="propane_tank" position={[-8.3, 0, -8.4]} />
+      <Prop name="power_box_01" position={[-10, 0.75, -8.33]} />
+      {!plant && (
+        <>
+          <Prop name="old_tyre" position={[9.6, 0.3, 6.8]} rotation={[0, 0.5, 0.25]} scale={1.2} />
+          <Prop name="metal_toolbox" position={[9.2, 0, -6.3]} rotation={[0, -0.6, 0]} />
+        </>
+      )}
+    </group>
+  )
 }
 
 function Cone({ position }: { position: [number, number, number] }) {

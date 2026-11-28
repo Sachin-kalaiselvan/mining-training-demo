@@ -5,8 +5,8 @@ import { concreteMaps, groundMaps, hazardMap, paintMaps, rockMaps, rubberMaps, s
 // shared materials, built once per mount
 export function useTruckMats() {
   return useMemo(() => {
-    const yellow = new THREE.MeshStandardMaterial({ color: '#ffffff', ...paintMaps('#f5c518', 0.5, 2), metalness: 1, roughness: 1, envMapIntensity: 0.9 })
-    const yellowBody = new THREE.MeshStandardMaterial({ color: '#ffffff', ...paintMaps('#efbb16', 0.75, 5, 2), metalness: 1, roughness: 1, envMapIntensity: 0.8 })
+    const yellow = new THREE.MeshStandardMaterial({ color: '#ffffff', ...paintMaps('#f0b412', 0.3, 2), metalness: 1, roughness: 0.7, envMapIntensity: 1 })
+    const yellowBody = new THREE.MeshStandardMaterial({ color: '#ffffff', ...paintMaps('#e9ad10', 0.5, 5, 2), metalness: 1, roughness: 0.78, envMapIntensity: 0.9 })
     const dark = new THREE.MeshStandardMaterial({ color: '#ffffff', ...paintMaps('#2b2d2f', 0.6, 8), metalness: 1, roughness: 1 })
     const frame = new THREE.MeshStandardMaterial({ color: '#ffffff', ...paintMaps('#3a3a36', 0.8, 11, 2), metalness: 1, roughness: 1 })
     const rubber = new THREE.MeshStandardMaterial({ ...rubberMaps(2), roughness: 1, metalness: 0 })

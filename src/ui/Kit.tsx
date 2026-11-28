@@ -1,8 +1,8 @@
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from 'zustand'
-import { xrStore } from '../three/Stage'
+import { useSceneReady, xrStore } from '../three/Stage'
 import type { ModuleInfo } from '../modules'
 
 export function useClock(running: boolean) {
@@ -82,10 +82,11 @@ export function Step({ k, children }: { k: string; children: ReactNode }) {
   )
 }
 
-export function ScoreDial({ score, pass }: { score: number; pass: number }) {
+export function ScoreDial({ score, pass, passed }: { score: number; pass: number; passed?: boolean }) {
   const r = 52
   const c = 2 * Math.PI * r
-  const ok = score >= pass
+  // a high score can still fail, e.g. a missed critical defect
+  const ok = passed ?? score >= pass
   return (
     <div className="dial">
       <svg width="132" height="132" viewBox="0 0 132 132">
@@ -124,4 +125,29 @@ function CountUp({ to }: { to: number }) {
 
 export function Hint({ children }: { children: ReactNode }) {
   return <p className="hint">{children}</p>
+}
+
+// overlay on the viewport while the scene streams in
+export function SceneLoading() {
+  const ready = useSceneReady((s) => s.ready)
+  return (
+    <AnimatePresence>
+      {!ready && (
+        <motion.div className="scene-loading" initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.6 } }}>
+          <div className="loading-bar stripes" />
+          <span>Loading the scene</span>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+// start buttons wait for the scene so nothing starts against a black screen
+export function StartButton({ onClick, children, className = 'btn btn-primary' }: { onClick: () => void; children: ReactNode; className?: string }) {
+  const ready = useSceneReady((s) => s.ready)
+  return (
+    <button className={className} disabled={!ready} onClick={onClick}>
+      {ready ? children : 'Loading the scene'}
+    </button>
+  )
 }

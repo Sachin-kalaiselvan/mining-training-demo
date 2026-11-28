@@ -5,9 +5,9 @@
 .tw-tools { position: absolute; top: 14px; left: 14px; display: flex; gap: 8px; z-index: 2; }
 .tw-tripped { position: absolute; top: 50%; left: 50%; translate: -50% -50%; background: var(--stop); color: #fff; font-family: var(--display); font-size: 44px; font-weight: 700; padding: 10px 26px; z-index: 3; box-shadow: 0 10px 40px #0007; }
 
-.tw-tag { display: grid; text-align: left; background: #1e2328e6; color: #eef0ee; padding: 5px 9px 6px; border-radius: 3px; border-left: 4px solid var(--go); white-space: nowrap; font-family: var(--body); transition: border-color 0.3s, background 0.3s; }
+.tw-tag { opacity: 0.94; display: grid; text-align: left; background: #1e2328e6; color: #eef0ee; padding: 5px 9px 6px; border-radius: 3px; border-left: 4px solid var(--go); white-space: nowrap; font-family: var(--body); transition: border-color 0.3s, background 0.3s; }
 .tw-tag span { font-size: 11px; color: #c4c9cc; }
-.tw-tag strong { font-family: var(--display); font-size: 22px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.tw-tag strong { font-family: var(--display); font-size: 18px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .tw-tag em { font-style: normal; font-size: 12px; margin-left: 3px; color: #c4c9cc; }
 .tw-tag.warn { border-left-color: var(--warn); }
 .tw-tag.trip { border-left-color: var(--stop); background: #5b1a15ee; }

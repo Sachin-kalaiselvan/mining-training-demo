@@ -77,9 +77,10 @@ function tex(key: string, size: number, fn: PixelFn, srgb: boolean, repeat = 1) 
 
 const clamp = (v: number) => Math.max(0, Math.min(255, v))
 
+// canvas pixels are srgb, so take the hex as is (THREE.Color would hand back linear values)
 function hexRgb(hex: string) {
-  const c = new THREE.Color(hex)
-  return [c.r * 255, c.g * 255, c.b * 255]
+  const n = parseInt(hex.replace('#', ''), 16)
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
 
 // worn industrial paint: base colour, dust build up low down, chips showing bare metal
@@ -91,7 +92,7 @@ export function paintMaps(hex: string, wear = 0.5, seed = 1, repeat = 1) {
     const d = dirt(u, v)
     const ch = chips(u, v)
     const streak = fbm(u * 6, v * 0.4, 2, 3, seed + 9)
-    let k = 0.82 + d * 0.3 - streak * 0.15 * wear
+    let k = 0.86 + d * 0.18 - streak * 0.04 * wear
     if (ch > 0.8 - wear * 0.05) {
       // bare steel showing through
       const s = 90 + d * 50

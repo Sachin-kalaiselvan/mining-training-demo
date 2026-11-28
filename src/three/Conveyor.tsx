@@ -356,7 +356,7 @@ function SensorTags({ sim, onPick }: { sim: SimState; onPick: (c: ComponentId) =
         const v = sim.values[s.id]
         const lv = level(s, v)
         return (
-          <Html key={s.id} position={at[s.id]} center distanceFactor={26} zIndexRange={[10, 0]}>
+          <Html key={s.id} position={at[s.id]} center zIndexRange={[10, 0]}>
             <button className={`tw-tag ${lv}`} onClick={() => onPick(s.comp)}>
               <span>{s.label}</span>
               <strong>

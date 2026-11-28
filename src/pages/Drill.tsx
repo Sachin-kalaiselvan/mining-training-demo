@@ -7,7 +7,7 @@ import { XROrigin, useXR, useXRControllerLocomotion } from '@react-three/xr'
 import { Stage } from '../three/Stage'
 import { CHAMBER_DOOR, JUNCTION_Z, Mine, WRONG_LINE_X, clampToWalkable } from '../three/Tunnel'
 import { VRBoard, VRButton3D, VRText } from '../three/VRKit'
-import { Panel, ScoreDial, Step, TopBar, fmtTime } from '../ui/Kit'
+import { Panel, ScoreDial, Step, TopBar, fmtTime, SceneLoading, StartButton } from '../ui/Kit'
 import { moduleById } from '../modules'
 import { useProgress } from '../store/progress'
 import './drill.css'
@@ -156,6 +156,7 @@ export default function Drill() {
             <Player key={attemptKey} live={live} canMove={canMove} />
             <VRHud phase={phase} snap={snap} onDon={don} onDoor={() => setDoorShut(true)} onCall={() => setCalled(true)} doorShut={doorShut} called={called} onStart={restart} />
           </Stage>
+          <SceneLoading />
           <div className="co-haze" style={{ opacity: Math.min(0.85, (snap.dose / COLLAPSE_DOSE) * 0.9) }} />
           {phase !== 'brief' && phase !== 'result' && <GasMonitor snap={snap} alarm={alarmOn} />}
           {canMove && (
@@ -185,7 +186,7 @@ export default function Drill() {
                   </div>
                 </div>
                 <div className="panel-foot">
-                  <button className="btn btn-primary" onClick={restart}>Start the shift</button>
+                  <StartButton onClick={restart}>Start the shift</StartButton>
                 </div>
               </Step>
             )}
@@ -253,7 +254,7 @@ export default function Drill() {
                   <div className="step">
                     <span className="kicker">{outcome === 'safe' ? 'You made it' : 'You did not make it out'}</span>
                     <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
-                      <ScoreDial score={result.score} pass={MOD.passMark} />
+                      <ScoreDial score={result.score} pass={MOD.passMark} passed={result.passed} />
                       <div className="stat-col">
                         <div><span>Self-rescuer fitted in</span><strong>{result.donSecs === null ? 'never' : `${Math.round(result.donSecs)} s`}</strong></div>
                         <div><span>Alarm to chamber</span><strong>{outcome === 'safe' ? fmtTime(result.total) : 'not reached'}</strong></div>

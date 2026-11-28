@@ -6,7 +6,7 @@ import { Stage } from '../three/Stage'
 import { PitSite } from '../three/Site'
 import { COMP_FOCUS, Conveyor } from '../three/Conveyor'
 import { ACTIONS, COMPONENTS, FAULTS, SENSORS, level, newSim, step, type ActionId, type ComponentId, type SimState } from '../twin/sim'
-import { Panel, ScoreDial, Step, TopBar, fmtTime } from '../ui/Kit'
+import { Panel, ScoreDial, Step, TopBar, fmtTime, SceneLoading, StartButton } from '../ui/Kit'
 import { moduleById } from '../modules'
 import { useProgress } from '../store/progress'
 import './twin.css'
@@ -143,6 +143,7 @@ export default function Twin() {
             </group>
             <CameraControls ref={cc} makeDefault minDistance={3} maxDistance={50} maxPolarAngle={Math.PI / 2 - 0.05} smoothTime={0.6} />
           </Stage>
+          <SceneLoading />
           {phase === 'live' && (
             <div className="tw-tools">
               <button className={`tw-toggle${heat ? ' on' : ''}`} onClick={() => setHeat((h) => !h)} aria-pressed={heat}>
@@ -172,7 +173,7 @@ export default function Twin() {
                   </div>
                 </div>
                 <div className="panel-foot">
-                  <button className="btn btn-primary" onClick={start}>Take over the shift</button>
+                  <StartButton onClick={start}>Take over the shift</StartButton>
                 </div>
               </Step>
             )}
@@ -230,7 +231,7 @@ export default function Twin() {
                   <div className="step">
                     <span className="kicker">Report sent at {fmtTime(report.t)}</span>
                     <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
-                      <ScoreDial score={result.score} pass={MOD.passMark} />
+                      <ScoreDial score={result.score} pass={MOD.passMark} passed={result.passed} />
                       <div>
                         <h3 style={{ fontSize: 26 }}>{result.fault.name}</h3>
                         <p style={{ margin: '4px 0 0' }}>{result.fault.story}</p>

@@ -105,3 +105,5 @@
 .tw-toggle { white-space: nowrap; display: inline-flex; gap: 8px; align-items: center; background: #1e2328d9; color: var(--concrete-2); padding: 8px 12px; border-radius: 3px; font-size: 14px; font-weight: 500; backdrop-filter: blur(6px); }
 .tw-toggle.on { background: var(--concrete-2); color: var(--ink); }
 .tw-swatch { width: 28px; height: 8px; background: linear-gradient(90deg, #2b6cb0, #e0a514, #c8372d); border-radius: 1px; }
+
+.scene-loading { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--shaft); color: var(--concrete); }

@@ -2,8 +2,9 @@ import * as THREE from 'three'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
-import { fbm, concreteMaps, groundMaps, paintMaps, reflectiveMap, rockMaps } from './textures'
+import { fbm, concreteMaps, paintMaps, reflectiveMap, rockMaps } from './textures'
 import { FONT } from './VRKit'
+import { Prop, usePbr } from './assets'
 
 // underground layout. main drive runs from the face (z=+6) down to a junction
 // at z=-36. left (-x) goes to the refuge chamber, right (+x) is a fall of ground
@@ -108,9 +109,12 @@ function rockWall(width: number, height: number, seed: number) {
 }
 
 export function Mine({ powerOn, alarm, smoke }: { powerOn: boolean; alarm: boolean; smoke: number }) {
+  const rockPbr = usePbr('rock_face', [1, 1], '#b5aca2')
+  const floorPbr = usePbr('brown_mud_rocks_01', [22, 17], '#a89c90')
   const mats = useMemo(() => {
-    const rock = new THREE.MeshStandardMaterial({ ...rockMaps(1, '#7a7268'), roughness: 1, bumpScale: 5, side: THREE.DoubleSide })
-    const floor = new THREE.MeshStandardMaterial({ ...groundMaps(20), color: '#8d847a', roughness: 0.85, bumpScale: 2 })
+    const rock = new THREE.MeshStandardMaterial({ ...rockPbr, side: THREE.DoubleSide })
+    rock.normalScale.set(1.6, 1.6)
+    const floor = new THREE.MeshStandardMaterial({ ...floorPbr })
     const water = new THREE.MeshPhysicalMaterial({ color: '#4a443b', roughness: 0.04, clearcoat: 1, transparent: true, opacity: 0.45 })
     const duct = new THREE.MeshStandardMaterial({ color: '#d4a417', roughness: 0.6 })
     const cable = new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.5 })
@@ -119,7 +123,7 @@ export function Mine({ powerOn, alarm, smoke }: { powerOn: boolean; alarm: boole
     const green = new THREE.MeshStandardMaterial({ map: reflectiveMap(), emissive: '#ffffff', emissiveMap: reflectiveMap(), emissiveIntensity: 0.25, roughness: 0.4 })
     const concrete = new THREE.MeshStandardMaterial({ ...concreteMaps(1), roughness: 1 })
     return { rock, floor, water, duct, cable, plate, steel, green, concrete }
-  }, [])
+  }, [rockPbr, floorPbr])
 
   const segs = useMemo(
     () => [
@@ -173,6 +177,9 @@ export function Mine({ powerOn, alarm, smoke }: { powerOn: boolean; alarm: boole
       ))}
 
       <DriveLights on={powerOn} />
+      <Prop name="power_box_01" position={[2.2, 1.5, 3]} rotation={[0, -Math.PI / 2, 0]} />
+      <Prop name="metal_toolbox" position={[1.6, 0.02, 4.6]} rotation={[0, 0.4, 0]} />
+      <Prop name="metal_jerrycan" position={[-1.8, 0.02, 4.2]} rotation={[0, 1.2, 0]} />
       {alarm && <Strobe position={[-1.9, 3.0, -2]} color="#ff8a1a" />}
       {alarm && <Strobe position={[1.9, 3.0, JUNCTION_Z + 2]} color="#ff8a1a" />}
 
@@ -192,7 +199,7 @@ export function Mine({ powerOn, alarm, smoke }: { powerOn: boolean; alarm: boole
       <FallOfGround />
 
       <RefugeChamber steel={mats.steel} />
-      <ambientLight intensity={powerOn ? 0.12 : 0.04} color="#9fb2c4" />
+      <ambientLight intensity={powerOn ? 0.14 : 0.07} color="#9fb2c4" />
       <SmokeFog smoke={smoke} />
     </group>
   )
@@ -235,12 +242,14 @@ function DriveLights({ on }: { on: boolean }) {
   return (
     <>
       {zs.map((z) => (
-        <group key={z} position={[0, ROOF_H - 0.35, z]}>
-          <mesh>
-            <boxGeometry args={[0.18, 0.08, 1.2]} />
-            <meshStandardMaterial color="#ddd" emissive={on ? '#f4f8ff' : '#000'} emissiveIntensity={on ? 3 : 0} />
+        <group key={z} position={[-2.05, 2.75, z]}>
+          {/* caged bulkhead lamp on the wall */}
+          <Prop name="industrial_caged_sconce" rotation={[0, Math.PI / 2, 0]} shadows={false} />
+          <mesh position={[0.25, -0.02, 0]}>
+            <sphereGeometry args={[0.07, 12, 8]} />
+            <meshStandardMaterial color="#ddd" emissive={on ? '#fff4dc' : '#000'} emissiveIntensity={on ? 4 : 0} />
           </mesh>
-          {on && <pointLight intensity={6} distance={11} decay={1.6} color="#e6eeff" position={[0, -0.2, 0]} />}
+          {on && <pointLight intensity={7} distance={12} decay={1.6} color="#ffefd6" position={[0.6, 0, 0]} />}
         </group>
       ))}
     </>

@@ -9,7 +9,7 @@ import { Stage } from '../three/Stage'
 import { PitSite } from '../three/Site'
 import { HaulTruck, INSPECTION_POINTS, type InspectionPoint, type TruckFault } from '../three/HaulTruck'
 import { VRBoard, VRButton3D, VRText } from '../three/VRKit'
-import { Panel, ScoreDial, Step, TopBar, useClock } from '../ui/Kit'
+import { Panel, ScoreDial, Step, TopBar, useClock, SceneLoading, StartButton } from '../ui/Kit'
 import { moduleById } from '../modules'
 import { useProgress } from '../store/progress'
 
@@ -78,14 +78,22 @@ export default function Inspection() {
     // record once per finished attempt
   }, [result])
 
+  const advance = useRef<number | undefined>(undefined)
+  const pick = (id: TruckFault | null) => {
+    clearTimeout(advance.current)
+    setSel(id)
+  }
   const mark = (id: TruckFault, c: Call) => {
-    setCalls((s) => ({ ...s, [id]: c }))
-    // move on to the next unchecked point
-    const next = INSPECTION_POINTS.find((p) => p.id !== id && !calls[p.id])
-    setTimeout(() => setSel(next ? next.id : null), 350)
+    const nextCalls = { ...calls, [id]: c }
+    setCalls(nextCalls)
+    // move on to the next unchecked point, unless the trainee picks one themselves first
+    const next = INSPECTION_POINTS.find((p) => !nextCalls[p.id])
+    clearTimeout(advance.current)
+    advance.current = window.setTimeout(() => setSel(next ? next.id : null), 450)
   }
 
   const retry = () => {
+    clearTimeout(advance.current)
     setFaults(rollFaults())
     setCalls({})
     setDecision(null)
@@ -104,7 +112,7 @@ export default function Inspection() {
               faults={faults}
               calls={calls}
               sel={sel}
-              onSelect={(id) => phase === 'walk' && setSel(id)}
+              onSelect={(id) => phase === 'walk' && pick(id)}
               active={phase === 'walk'}
               cc={cc}
               onMark={mark}
@@ -113,6 +121,7 @@ export default function Inspection() {
               onSignoff={() => setPhase('signoff')}
             />
           </Stage>
+          <SceneLoading />
           {phase === 'walk' && (
             <div className="overlay-chip">
               <span><kbd>Drag</kbd> look round</span>
@@ -138,7 +147,7 @@ export default function Inspection() {
                   </div>
                 </div>
                 <div className="panel-foot">
-                  <button className="btn btn-primary" onClick={() => setPhase('walk')}>Start walk-round</button>
+                  <StartButton onClick={() => setPhase('walk')}>Start walk-round</StartButton>
                 </div>
               </Step>
             )}
@@ -153,13 +162,11 @@ export default function Inspection() {
                         <div className="stripes" style={{ width: `${done * 10}%` }} />
                       </div>
                     </div>
-                    <AnimatePresence mode="wait">
-                      {point ? <PointCard key={point.id} p={point} call={calls[point.id]} onMark={mark} onBack={() => setSel(null)} /> : null}
-                    </AnimatePresence>
+                    {point ? <PointCard key={point.id} p={point} call={calls[point.id]} onMark={mark} onBack={() => pick(null)} /> : null}
                     <ol className="checklist">
                       {INSPECTION_POINTS.map((p, i) => (
                         <li key={p.id}>
-                          <button aria-current={sel === p.id} onClick={() => setSel(p.id)}>
+                          <button aria-current={sel === p.id} onClick={() => pick(p.id)}>
                             <span className="num">{i + 1}</span>
                             <span>{p.title}</span>
                             {calls[p.id] === 'ok' && <span className="tag tag-ok">Fine</span>}
@@ -172,7 +179,7 @@ export default function Inspection() {
                   </div>
                 </div>
                 <div className="panel-foot">
-                  <button className="btn btn-dark" disabled={done < 10} onClick={() => { setSel(null); setPhase('signoff') }}>
+                  <button className="btn btn-dark" disabled={done < 10} onClick={() => { pick(null); setPhase('signoff') }}>
                     {done < 10 ? `${10 - done} left to check` : 'Go to sign-off'}
                   </button>
                 </div>
@@ -204,7 +211,7 @@ export default function Inspection() {
                   <div className="step">
                     <span className="kicker">Result, {Math.floor(secs / 60)} min {Math.floor(secs % 60)} s</span>
                     <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
-                      <ScoreDial score={result.score} pass={MOD.passMark} />
+                      <ScoreDial score={result.score} pass={MOD.passMark} passed={result.passed} />
                       <p>{result.passed ? 'Good walk-round. Truck 214 is in the state you said it was.' : result.missedCritical ? 'A critical defect got past you. On site that truck would have been released.' : 'Close. Go through what you missed and run it again with new faults.'}</p>
                     </div>
                     <ul className="results">
